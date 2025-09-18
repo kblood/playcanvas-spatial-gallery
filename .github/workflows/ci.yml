@@ -1,0 +1,220 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run ESLint
+      run: npm run lint
+      continue-on-error: true
+
+    - name: Check JavaScript syntax
+      run: |
+        echo "Checking JavaScript syntax..."
+        find SpatialGallery/scripts -name "*.js" -exec node -c {} \;
+
+  validate-structure:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Validate project structure
+      run: |
+        echo "Validating project structure..."
+
+        # Check required files exist
+        test -f README.md || (echo "README.md missing" && exit 1)
+        test -f LICENSE || (echo "LICENSE missing" && exit 1)
+        test -f SpatialGallery/IMPLEMENTATION_GUIDE.md || (echo "Implementation guide missing" && exit 1)
+
+        # Check required directories exist
+        test -d SpatialGallery/scripts || (echo "Scripts directory missing" && exit 1)
+        test -d documentation || (echo "Documentation directory missing" && exit 1)
+
+        # Check core script files exist
+        test -f SpatialGallery/scripts/SpatialGalleryManager.js || (echo "Core script missing" && exit 1)
+        test -f SpatialGallery/scripts/QRCodeTracker.js || (echo "QR tracker missing" && exit 1)
+        test -f SpatialGallery/scripts/ArtObjectManager.js || (echo "Art manager missing" && exit 1)
+
+        echo "Project structure validation passed!"
+
+  documentation:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check documentation links
+      run: |
+        echo "Checking documentation links..."
+
+        # Check for broken internal links (basic check)
+        grep -r "\]\(" README.md SpatialGallery/ documentation/ || echo "No markdown links found"
+
+        # Verify documentation files have content
+        for file in documentation/*.md SpatialGallery/*.md; do
+          if [ -f "$file" ] && [ ! -s "$file" ]; then
+            echo "Empty documentation file: $file"
+            exit 1
+          fi
+        done
+
+        echo "Documentation check passed!"
+
+  playcanvas-compatibility:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check PlayCanvas script compatibility
+      run: |
+        echo "Checking PlayCanvas script compatibility..."
+
+        # Check for PlayCanvas script patterns
+        for script in SpatialGallery/scripts/*.js; do
+          if [ -f "$script" ]; then
+            echo "Checking $script..."
+
+            # Check for basic PlayCanvas script structure
+            if grep -q "pc.createScript" "$script"; then
+              echo "✓ $script has valid PlayCanvas script structure"
+            else
+              echo "⚠ $script may not be a valid PlayCanvas script"
+            fi
+
+            # Check for common issues
+            if grep -q "console.log.*password\|console.log.*secret\|console.log.*key" "$script"; then
+              echo "❌ $script contains potential security issues"
+              exit 1
+            fi
+          fi
+        done
+
+        echo "PlayCanvas compatibility check passed!"
+
+  asset-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Validate asset references
+      run: |
+        echo "Validating asset references..."
+
+        # Check for hardcoded asset paths that might not work
+        if grep -r "http://\|https://" SpatialGallery/scripts/ | grep -v "//.*http"; then
+          echo "⚠ Found hardcoded URLs in scripts - ensure they're appropriate"
+        fi
+
+        # Check for asset type references
+        if grep -r "assetType.*gsplat\|assetType.*binary" SpatialGallery/scripts/; then
+          echo "✓ Found appropriate asset type references"
+        else
+          echo "⚠ No asset type references found"
+        fi
+
+        echo "Asset validation completed!"
+
+  security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Security scan
+      run: |
+        echo "Running basic security checks..."
+
+        # Check for common security issues
+        if grep -r "eval\|innerHTML\|document.write" SpatialGallery/scripts/; then
+          echo "⚠ Found potentially unsafe JavaScript patterns"
+        fi
+
+        # Check for exposed credentials
+        if grep -r "password\|secret\|key.*=" SpatialGallery/scripts/ | grep -v "pc.KEY_"; then
+          echo "❌ Potential exposed credentials found"
+          exit 1
+        fi
+
+        # Check gitignore covers sensitive files
+        if ! grep -q "\.env" .gitignore; then
+          echo "⚠ .gitignore should include .env files"
+        fi
+
+        echo "Security check completed!"
+
+  build-test:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Test build preparation
+      run: |
+        echo "Testing build preparation..."
+
+        # Simulate PlayCanvas project preparation
+        mkdir -p build/scripts
+        cp SpatialGallery/scripts/*.js build/scripts/
+
+        # Check total script size
+        total_size=$(du -sb build/scripts | cut -f1)
+        max_size=$((5 * 1024 * 1024))  # 5MB limit
+
+        if [ $total_size -gt $max_size ]; then
+          echo "❌ Script bundle too large: $(($total_size / 1024))KB (max 5MB)"
+          exit 1
+        else
+          echo "✓ Script bundle size OK: $(($total_size / 1024))KB"
+        fi
+
+        echo "Build test completed!"
+
+  mobile-compatibility:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check mobile compatibility patterns
+      run: |
+        echo "Checking mobile compatibility..."
+
+        # Check for mobile-specific optimizations
+        if grep -r "isMobile\|devicePixelRatio\|touchstart" SpatialGallery/scripts/; then
+          echo "✓ Found mobile-specific code patterns"
+        fi
+
+        # Check for performance considerations
+        if grep -r "LOD\|performance\|memory" SpatialGallery/scripts/; then
+          echo "✓ Found performance optimization patterns"
+        fi
+
+        # Check for WebXR feature detection
+        if grep -r "xr.supported\|xr.isAvailable" SpatialGallery/scripts/; then
+          echo "✓ Found WebXR feature detection"
+        fi
+
+        echo "Mobile compatibility check completed!"

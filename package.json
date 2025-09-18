@@ -1,0 +1,73 @@
+{
+  "name": "playcanvas-spatial-gallery",
+  "version": "1.0.0",
+  "description": "A Mixed Reality Art Installation built with PlayCanvas, featuring Gaussian Splat art objects and QR code spatial anchoring",
+  "main": "SpatialGallery/scripts/SpatialGalleryManager.js",
+  "scripts": {
+    "lint": "eslint SpatialGallery/scripts/**/*.js --fix",
+    "lint:check": "eslint SpatialGallery/scripts/**/*.js",
+    "validate": "node scripts/validate-structure.js",
+    "build": "node scripts/build-playcanvas.js",
+    "dev": "node scripts/dev-server.js",
+    "test": "npm run lint:check && npm run validate",
+    "docs": "jsdoc SpatialGallery/scripts/**/*.js -d docs/api",
+    "clean": "rimraf build docs/api",
+    "format": "prettier --write SpatialGallery/scripts/**/*.js",
+    "check-format": "prettier --check SpatialGallery/scripts/**/*.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kblood/playcanvas-spatial-gallery.git"
+  },
+  "keywords": [
+    "playcanvas",
+    "webxr",
+    "ar",
+    "vr",
+    "gaussian-splatting",
+    "spatial-computing",
+    "mixed-reality",
+    "art",
+    "gallery",
+    "3d",
+    "webgl",
+    "qr-code"
+  ],
+  "author": "kblood",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/kblood/playcanvas-spatial-gallery/issues"
+  },
+  "homepage": "https://github.com/kblood/playcanvas-spatial-gallery#readme",
+  "devDependencies": {
+    "eslint": "^8.50.0",
+    "eslint-config-standard": "^17.1.0",
+    "eslint-plugin-import": "^2.28.1",
+    "eslint-plugin-n": "^16.1.0",
+    "eslint-plugin-promise": "^6.1.1",
+    "jsdoc": "^4.0.2",
+    "prettier": "^3.0.3",
+    "rimraf": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "iOS >= 15.4",
+    "Android >= 8"
+  ],
+  "files": [
+    "SpatialGallery/",
+    "documentation/",
+    "README.md",
+    "LICENSE",
+    "CONTRIBUTING.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
