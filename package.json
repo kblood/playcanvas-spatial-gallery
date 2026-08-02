@@ -4,12 +4,14 @@
   "description": "A Mixed Reality Art Installation built with PlayCanvas, featuring Gaussian Splat art objects and QR code spatial anchoring",
   "main": "SpatialGallery/scripts/SpatialGalleryManager.js",
   "scripts": {
+    "setup": "node scripts/setup.js",
     "lint": "eslint SpatialGallery/scripts/**/*.js --fix",
     "lint:check": "eslint SpatialGallery/scripts/**/*.js",
     "validate": "node scripts/validate-structure.js",
     "build": "node scripts/build-playcanvas.js",
     "dev": "node scripts/dev-server.js",
     "test": "npm run lint:check && npm run validate",
+    "test:all": "node scripts/run-tests.js",
     "docs": "jsdoc SpatialGallery/scripts/**/*.js -d docs/api",
     "clean": "rimraf build docs/api",
     "format": "prettier --write SpatialGallery/scripts/**/*.js",
@@ -40,14 +42,16 @@
   },
   "homepage": "https://github.com/kblood/playcanvas-spatial-gallery#readme",
   "devDependencies": {
-    "eslint": "^8.50.0",
+    "chokidar": "^3.6.0",
+    "eslint": "^8.57.1",
     "eslint-config-standard": "^17.1.0",
-    "eslint-plugin-import": "^2.28.1",
-    "eslint-plugin-n": "^16.1.0",
-    "eslint-plugin-promise": "^6.1.1",
-    "jsdoc": "^4.0.2",
-    "prettier": "^3.0.3",
-    "rimraf": "^5.0.5"
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-n": "^16.6.2",
+    "eslint-plugin-promise": "^6.6.0",
+    "jsdoc": "^4.0.4",
+    "prettier": "^3.6.2",
+    "rimraf": "^5.0.10",
+    "terser": "^5.44.0"
   },
   "engines": {
     "node": ">=16.0.0",

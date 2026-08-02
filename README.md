@@ -36,6 +36,22 @@ A cutting-edge **Mixed Reality Art Installation** built with PlayCanvas, featuri
 
 ## 🚀 Quick Start
 
+**Choose Your Development Approach:**
+
+### **Option A: Standalone Development (No Account Required)**
+Use the open-source PlayCanvas Engine directly - perfect for developers who want full control and local development.
+
+📖 **[Complete Standalone Development Guide](STANDALONE_DEVELOPMENT_GUIDE.md)**
+
+**Quick Start:**
+```bash
+cd standalone-example
+npx serve . --ssl-cert ./cert.pem --ssl-key ./key.pem
+# Or: python -m http.server 8000 --bind 127.0.0.1
+```
+
+### **Option B: PlayCanvas Editor (Traditional Approach)**
+
 ### **Prerequisites**
 - [PlayCanvas Account](https://playcanvas.com) (free)
 - WebXR-compatible browser (Chrome, Safari, Edge)

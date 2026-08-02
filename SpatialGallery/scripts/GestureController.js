@@ -585,7 +585,7 @@ GestureController.prototype.updateHandPinch = function(handedness, hand) {
     var distance = thumbTip.position.distance(indexTip.position);
     var isPinching = distance < 0.03; // 3cm threshold
 
-    var wasP pinching = this.handPinchStates[handedness];
+    var wasPinching = this.handPinchStates[handedness];
 
     if (isPinching && !wasPinching) {
         // Pinch start
